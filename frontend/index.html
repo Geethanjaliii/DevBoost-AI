@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevBoost AI — Intelligent Debugging Assistant</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%);
+      color: #e4e7eb;
+      min-height: 100vh;
+      padding: 24px 16px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Header Section - Fixed Typography & Alignment */
+    .header {
+      margin-bottom: 48px;
+      padding: 0;
+    }
+
+    .title-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .title-icon {
+      font-size: 2.5rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 8px rgba(88, 166, 255, 0.4));
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+
+    .subtitle {
+      color: #9ca3af;
+      font-size: 1rem;
+      font-weight: 500;
+      margin: 0;
+      padding-left: calc(2.5rem + 12px);
+      letter-spacing: 0.3px;
+    }
+
+    /* Input Section */
+    .input-section {
+      background: rgba(30, 41, 59, 0.5);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .input-section:hover {
+      border-color: rgba(96, 165, 250, 0.3);
+      box-shadow: 0 8px 32px rgba(96, 165, 250, 0.1);
+    }
+
+    .input-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #60a5fa;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px solid rgba(71, 85, 105, 0.5);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e4e7eb;
+      font-size: 0.95rem;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      resize: vertical;
+      transition: all 0.3s ease;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #60a5fa;
+      background: rgba(15, 23, 42, 1);
+      box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.1), 0 0 20px rgba(96, 165, 250, 0.2);
+    }
+
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    button:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4), 0 0 20px rgba(16, 185, 129, 0.2);
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    }
+
+    button:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button:disabled:hover {
+      transform: none;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .example-buttons {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(71, 85, 105, 0.3);
+    }
+
+    .example-label {
+      color: #9ca3af;
+      font-size: 0.875rem;
+      margin-bottom: 12px;
+      display: block;
+      font-weight: 500;
+    }
+
+    .example-btn {
+      padding: 10px 18px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      font-size: 0.875rem;
+      box-shadow: none;
+      font-weight: 500;
+    }
+
+    .example-btn::before {
+      display: none;
+    }
+
+    .example-btn:hover {
+      background: rgba(51, 65, 85, 0.8);
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2);
+    }
+
+    /* Loading State */
+    .loading {
+      text-align: center;
+      padding: 48px 20px;
+      color: #60a5fa;
+      font-size: 1.1rem;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(71, 85, 105, 0.3);
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+      box-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-weight: 500;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Output Section */
+    .output-section {
+      display: none;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    .output-section.show {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Card Styling */
+    .card {
+      background: rgba(30, 41, 59, 0.5);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(96, 165, 250, 0.4);
+      box-shadow: 0 12px 40px rgba(96, 165, 250, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid rgba(71, 85, 105, 0.3);
+    }
+
+    .card-icon {
+      font-size: 1.75rem;
+      filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.4));
+    }
+
+    .card-title {
+      color: #60a5fa;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .card-content {
+      color: #e4e7eb;
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    /* Fix Steps */
+    .fix-steps {
+      list-style: none;
+      counter-reset: step-counter;
+    }
+
+    .fix-steps li {
+      counter-increment: step-counter;
+      padding: 16px 20px 16px 56px;
+      margin: 16px 0;
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 3px solid #10b981;
+      border-radius: 10px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .fix-steps li:hover {
+      background: rgba(15, 23, 42, 0.8);
+      border-left-color: #34d399;
+      transform: translateX(4px);
+    }
+
+    .fix-steps li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Code Block */
+    .code-block {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 16px;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+    }
+
+    .code-label {
+      color: #9ca3af;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    .copy-btn {
+      padding: 8px 16px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      font-size: 0.85rem;
+      box-shadow: none;
+      font-weight: 500;
+    }
+
+    .copy-btn::before {
+      display: none;
+    }
+
+    .copy-btn:hover {
+      background: rgba(51, 65, 85, 0.8);
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2);
+    }
+
+    .copy-btn.copied {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-color: #10b981;
+    }
+
+    pre {
+      margin: 0;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: #e4e7eb;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    /* Tips List */
+    .tips-list {
+      list-style: none;
+    }
+
+    .tips-list li {
+      padding: 14px 18px;
+      margin: 12px 0;
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 3px solid #60a5fa;
+      border-radius: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .tips-list li:hover {
+      background: rgba(15, 23, 42, 0.8);
+      border-left-color: #93c5fd;
+      transform: translateX(4px);
+    }
+
+    .tips-list li::before {
+      content: "💡";
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.4));
+    }
+
+    /* Error Message */
+    .error-message {
+      background: rgba(127, 29, 29, 0.3);
+      color: #fca5a5;
+      padding: 18px 24px;
+      border-radius: 12px;
+      margin: 24px 0;
+      border-left: 4px solid #ef4444;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .error-message::before {
+      content: "⚠️";
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    /* Scroll to Top Button */
+    .scroll-top {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+      transition: all 0.3s ease;
+      z-index: 1000;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .scroll-top.show {
+      display: flex;
+    }
+
+    .scroll-top:hover {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      body {
+        padding: 16px 12px;
+      }
+
+      .container {
+        padding: 0;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .subtitle {
+        font-size: 0.9rem;
+      }
+
+      .input-section {
+        padding: 24px;
+      }
+
+      .card {
+        padding: 24px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .fix-steps li {
+        padding-left: 48px;
+      }
+
+      .scroll-top {
+        bottom: 24px;
+        right: 24px;
+        width: 48px;
+        height: 48px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- Header with Perfect Alignment -->
+  <div class="header">
+    <div class="title-wrapper">
+      <span class="title-icon">🔧</span>
+      <h1>DevBoost AI</h1>
+    </div>
+    <p class="subtitle">Intelligent Debugging Assistant</p>
+  </div>
+
+  <!-- Input Section -->
+  <div class="input-section">
+    <label class="input-label">
+      <span>📝</span>
+      <span>Paste Your Error or Broken Code</span>
+    </label>
+    <textarea 
+      id="errorInput" 
+      placeholder="Example: TypeError: Cannot read property 'map' of undefined&#10;&#10;Or paste your complete error stack trace here..."
+    ></textarea>
+
+    <div class="button-group">
+      <button id="analyzeBtn" onclick="analyzeError()">
+        <span>🔍</span>
+        <span>Analyze Error</span>
+      </button>
+    </div>
+
+    <div class="example-buttons">
+      <span class="example-label">Quick Examples:</span>
+      <div class="button-group">
+        <button class="example-btn" onclick="fillExample('json')">
+          JSON Parse Error
+        </button>
+        <button class="example-btn" onclick="fillExample('react')">
+          React Undefined Error
+        </button>
+        <button class="example-btn" onclick="fillExample('fetch')">
+          API Fetch Error
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Section -->
+  <div id="loadingSection" style="display: none;">
+    <div class="card">
+      <div class="loading">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Analyzing error...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Output Section -->
+  <div id="outputSection" class="output-section">
+    <!-- Root Cause Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🎯</span>
+        <h2 class="card-title">Root Cause</h2>
+      </div>
+      <div class="card-content" id="rootCause"></div>
+    </div>
+
+    <!-- Fix Steps Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🔧</span>
+        <h2 class="card-title">Fix Steps</h2>
+      </div>
+      <div class="card-content">
+        <ol class="fix-steps" id="fixSteps"></ol>
+      </div>
+    </div>
+
+    <!-- Corrected Code Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">💻</span>
+        <h2 class="card-title">Corrected Code</h2>
+      </div>
+      <div class="card-content">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Code Example</span>
+            <button class="copy-btn" onclick="copyCode()">
+              <span id="copyBtnText">📋 Copy</span>
+            </button>
+          </div>
+          <pre id="correctedCode"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tips Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">💡</span>
+        <h2 class="card-title">Pro Tips</h2>
+      </div>
+      <div class="card-content">
+        <ul class="tips-list" id="tips"></ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Scroll to Top Button -->
+<div class="scroll-top" id="scrollTop" onclick="scrollToTop()">
+  ↑
+</div>
+
+<script>
+
+const examples = {
+  json: `SyntaxError: Unexpected token } in JSON at position 45
+  at JSON.parse (<anonymous>)
+  at parseData (app.js:23:18)`,
+  
+  react: `TypeError: Cannot read property 'map' of undefined
+  at UserList (UserList.jsx:15:12)
+  at renderWithHooks (react-dom.development.js:14985:18)`,
+  
+  fetch: `TypeError: Failed to fetch
+  at fetchData (api.js:10:15)
+  CORS policy: No 'Access-Control-Allow-Origin' header is present`
+};
+
+function fillExample(type) {
+  document.getElementById('errorInput').value = examples[type];
+  document.getElementById('errorInput').focus();
+}
+
+async function analyzeError() {
+  const errorInput = document.getElementById('errorInput').value.trim();
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const loadingSection = document.getElementById('loadingSection');
+  const outputSection = document.getElementById('outputSection');
+
+  // Validate input
+  if (!errorInput) {
+    showError('Please paste an error message or code to analyze.');
+    return;
+  }
+
+  // Show loading state
+  analyzeBtn.disabled = true;
+  loadingSection.style.display = 'block';
+  outputSection.classList.remove('show');
+
+  try {
+    const response = await fetch('http://localhost:3000/analyze', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ error: errorInput })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Server error: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+      throw new Error(data.error);
+    }
+
+    // Display results
+    displayResults(data);
+
+    // Hide loading, show output
+    loadingSection.style.display = 'none';
+    outputSection.classList.add('show');
+
+    // Scroll to output smoothly
+    setTimeout(() => {
+      outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+
+  } catch (error) {
+    console.error('Error:', error);
+    loadingSection.style.display = 'none';
+    showError(`Failed to analyze error: ${error.message}. Make sure the backend server is running on http://localhost:3000`);
+  } finally {
+    analyzeBtn.disabled = false;
+  }
+}
+
+function displayResults(data) {
+  // Root Cause
+  document.getElementById('rootCause').textContent = data.rootCause;
+
+  // Fix Steps
+  const fixStepsList = document.getElementById('fixSteps');
+  fixStepsList.innerHTML = '';
+  data.fix.forEach(step => {
+    const li = document.createElement('li');
+    li.textContent = step;
+    fixStepsList.appendChild(li);
+  });
+
+  // Corrected Code
+  document.getElementById('correctedCode').textContent = data.correctedCode;
+
+  // Tips
+  const tipsList = document.getElementById('tips');
+  tipsList.innerHTML = '';
+  data.tips.forEach(tip => {
+    const li = document.createElement('li');
+    li.textContent = tip;
+    tipsList.appendChild(li);
+  });
+}
+
+function copyCode() {
+  const code = document.getElementById('correctedCode').textContent;
+  const copyBtn = document.getElementById('copyBtnText');
+  const copyBtnParent = copyBtn.parentElement;
+
+  navigator.clipboard.writeText(code).then(() => {
+    copyBtn.textContent = '✅ Copied!';
+    copyBtnParent.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = '📋 Copy';
+      copyBtnParent.classList.remove('copied');
+    }, 2000);
+  }).catch(err => {
+    console.error('Failed to copy:', err);
+    copyBtn.textContent = '❌ Failed';
+    setTimeout(() => {
+      copyBtn.textContent = '📋 Copy';
+    }, 2000);
+  });
+}
+
+function showError(message) {
+  const outputSection = document.getElementById('outputSection');
+  outputSection.innerHTML = `
+    <div class="error-message">
+      ${message}
+    </div>
+  `;
+  outputSection.classList.add('show');
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Show/hide scroll to top button
+window.addEventListener('scroll', () => {
+  const scrollTop = document.getElementById('scrollTop');
+  if (window.pageYOffset > 300) {
+    scrollTop.classList.add('show');
+  } else {
+    scrollTop.classList.remove('show');
+  }
+});
+
+// Allow Ctrl/Cmd + Enter to submit
+document.getElementById('errorInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    analyzeError();
+  }
+});
+
+</script>
+
+</body>
+</html>
