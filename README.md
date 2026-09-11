@@ -439,7 +439,7 @@ const examples = {
 - Ensure backend is running on `http://localhost:3000`
 - Check browser console for CORS errors
 - Verify the fetch URL in `index.html`
-- Try opening frontend via local server instead of file://
+- Try opening frontend via local server instead of file
 
 ### CORS Errors
 
